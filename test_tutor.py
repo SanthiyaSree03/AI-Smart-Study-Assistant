@@ -1,39 +1,21 @@
-
-from modules.ai_tutor import get_tutor_response
-
-conversation_history = []
+from modules.ai_tutor import get_tutor_response, reset_tutor
 
 print("AI STUDY TUTOR")
 print("Type 'exit' to stop the conversation.")
 print("--------------------------------------")
 
+history = []
+reset_tutor()
+
 while True:
-
-    question = input("\nYou: ")
-
+    question = input("\nYou: ").strip()
     if question.lower() == "exit":
-        print("Tutor: Happy learning! Goodbye.")
         break
-
-    if not question.strip():
-        print("Please enter a question.")
+    if not question:
         continue
 
-    answer = get_tutor_response(
-        question,
-        conversation_history
-    )
+    answer = get_tutor_response(question, history)
+    print(f"\nTutor:\n{answer}")
 
-    print("\nTutor:")
-    print(answer)
-
-    # Save the current conversation
-    conversation_history.append({
-        "role": "user",
-        "content": question
-    })
-
-    conversation_history.append({
-        "role": "assistant",
-        "content": answer
-    })
+    history.append({"role": "user", "content": question})
+    history.append({"role": "assistant", "content": answer})
