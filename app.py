@@ -3,6 +3,12 @@ import streamlit as st
 from modules.generative_ai import generate_explanation
 from modules.ai_tutor import get_tutor_response
 from modules.agent_workflow import handle_student_request
+from modules.text_analyzer import (
+    summarize_text,
+    extract_keywords,
+    analyze_sentiment,
+    extract_important_points
+)
 
 st.set_page_config(
     page_title="AI Smart Study Assistant",
@@ -206,27 +212,75 @@ elif menu == "AI Agent":
 
         else:
             st.warning("Please enter a request.")
-            
+
 # Text Analyzer
 elif menu == "Text Analyzer":
 
-    st.header("📝 Text Analyzer")
+    st.header("📝 AI Text Analyzer")
 
-    st.write("Analyze your study material using AI.")
-
-    text = st.text_area(
-        "Enter your study material",
-        placeholder="Paste your study notes here..."
+    st.write(
+        "Analyze your study material using Natural Language Processing (NLP)."
     )
 
-    st.info("Text Analyzer functionality will be implemented on Day 3.")
+    st.markdown("### 📄 Enter Your Study Material")
 
-    if st.button("Analyze Text"):
+    text = st.text_area(
+        "Paste your study notes here",
+        placeholder="Example: Machine Learning is a branch of Artificial Intelligence...",
+        height=220
+    )
+
+    st.markdown("### ⚙️ Choose Analysis Type")
+
+    analysis_type = st.selectbox(
+        "Select an NLP operation",
+        [
+            "Text Summarization",
+            "Keyword Extraction",
+            "Sentiment Analysis",
+            "Important Points Extraction"
+        ]
+    )
+
+    if st.button("✨ Analyze Text"):
 
         if text.strip():
-            st.warning("Text Analyzer is not connected yet.")
+
+            try:
+
+                with st.spinner("AI is analyzing your text..."):
+
+                    if analysis_type == "Text Summarization":
+
+                        result = summarize_text(text.strip())
+
+                    elif analysis_type == "Keyword Extraction":
+
+                        result = extract_keywords(text.strip())
+
+                    elif analysis_type == "Sentiment Analysis":
+
+                        result = analyze_sentiment(text.strip())
+
+                    elif analysis_type == "Important Points Extraction":
+
+                        result = extract_important_points(text.strip())
+
+                st.success("Analysis completed successfully!")
+
+                st.markdown("### 📘 Analysis Result")
+
+                st.markdown(result)
+
+            except Exception as e:
+
+                st.error("Unable to analyze the text.")
+
+                st.write(f"Error: {e}")
+
         else:
-            st.warning("Please enter some text.")
+
+            st.warning("Please enter your study material.")
 
 st.divider()
 
